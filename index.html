@@ -5,7 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Sổ đời mình</title>
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#fde9ef">
+<meta name="theme-color" content="#fde9ef" id="tcMeta">
+<script>try{var t=localStorage.getItem("lt-theme")||"auto";if(t!=="auto")document.documentElement.dataset.theme=t;if(t==="dark")document.getElementById("tcMeta").content="#241019"}catch(e){}</script>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -215,6 +216,11 @@ textarea.ok{border-color:var(--green);transition:border-color .2s}
 .hint{font-size:13px;color:var(--mut);margin-top:6px}
 </style>
 <section id="v-pages" hidden>
+  <div class="card"><h2 class="c5">Ghi chú nhanh & link</h2>
+    <textarea id="qnIn" placeholder="Dán link hoặc ghi nhanh vài dòng…" style="min-height:70px" aria-label="Ghi chú nhanh"></textarea>
+    <div class="rowf"><button class="btn2" data-act="qnpaste">Dán</button><button class="btn2" data-act="qncancel" id="qnCancel" hidden>Huỷ sửa</button><button class="btn" data-act="qnsave" id="qnSave">Lưu</button></div>
+    <div id="qnList" style="margin-top:6px"></div>
+  </div>
   <div class="card"><h2 class="c4">Tạo trang</h2>
     <div class="tpl" id="tpl"></div>
   </div>
@@ -316,6 +322,7 @@ input[type=range]{padding:0;border:0;background:none;accent-color:var(--pri);min
       <div class="rowf"><button class="btn" data-act="synow">Đồng bộ ngay</button><button class="btn2" data-act="syoff">Ngắt kết nối</button></div>
     </div>
   </div>
+  <div class="card"><h2 class="c1">Giao diện</h2><p class="mut" style="margin-top:0">Chọn riêng cho từng máy.</p><div class="tg" id="thTg"></div></div>
   <div class="card"><h2 class="c2">Sao lưu & chuyển dữ liệu</h2><p class="mut">Tải một bản sao lưu về máy để cất riêng, kể cả khi đã bật đồng bộ.</p>
     <div class="rowf"><button class="btn" data-act="export">Tải file sao lưu</button><button class="btn2" data-act="copy">Chép dữ liệu</button></div>
     <div class="lab" style="margin-top:16px">Nhập dữ liệu (từ file sao lưu, hoặc dán chữ đã chép từ bản trong Claude)</div>
@@ -482,6 +489,23 @@ input[type=range]{padding:0;border:0;background:none;accent-color:var(--pri);min
   .ov{align-items:center}.sheet{border-radius:26px;max-height:88vh;max-width:560px}
 }
 @media(min-width:1500px){#v-today{columns:3}}
+@media(min-width:700px) and (max-width:979px){
+  body{padding-bottom:104px}
+  .wrap{max-width:960px;padding:0 24px}
+  .top h1{font-size:46px}
+  .tabs{padding:8px max(16px,env(safe-area-inset-left)) calc(10px + env(safe-area-inset-bottom));gap:8px}
+  .tabs button{font-size:18px;min-height:52px}
+  #v-today{columns:2;column-gap:16px}#v-today>.card{display:inline-block;width:100%;break-inside:avoid;margin:0 0 16px}
+  .board{overflow:visible;margin:0;padding:10px 0 16px;gap:10px}.col{flex:1 1 0;max-width:none;min-height:420px;padding:10px}
+  .tiles{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .cd{min-height:96px;align-items:stretch;padding:6px}.cd b{align-self:flex-start}.cd .stripes{display:none}
+  .cd .ctl{display:flex;flex-direction:column;gap:3px;margin-top:2px}.cd .ctl em{font-style:normal;font-size:11px;text-align:left;background:color-mix(in srgb,var(--cc) 30%,var(--card));border-left:3px solid var(--cc);border-radius:4px;padding:1px 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.cd .ctl em.dn{opacity:.4;text-decoration:line-through}.cd .ctl i{font-style:normal;font-size:10px;color:var(--mut)}
+  .calwrap>.card{margin:16px 0}
+  #pgList{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}#pgList .pg{margin:0}#pgList .grp,#pgList .trow,#pgList>.mut{grid-column:1/-1}
+  #v-money .stats,#v-hist .stats{gap:12px}
+  .ov{align-items:center}.sheet{border-radius:26px;max-height:86vh;max-width:600px}
+  .wb{font-size:11px;padding:2px 4px}.wb small{display:none}
+}
 </style>
 <style>
 .rbtn{min-height:30px;padding:0 12px;border-radius:99px;background:var(--card);color:var(--pri);font-weight:700;font-size:13px}
@@ -493,6 +517,13 @@ code{background:var(--pri2);border-radius:6px;padding:1px 5px;font-size:13px}
 .fb{flex:1}.fb strong{display:block;font-weight:600;overflow-wrap:anywhere;line-height:1.3}.fb .meta{margin-top:3px}
 #fPrev img,#fPrev video{max-width:100%;max-height:50vh;border-radius:14px;display:block;margin:0 auto}#fPrev audio{width:100%}
 #dropZone.drag{box-shadow:0 0 0 4px var(--pri)}
+</style>
+<style>
+.qn{padding:10px 0;border-bottom:2px dashed var(--line)}.qn.pin{background:color-mix(in srgb,var(--lemon) 14%,transparent);border-radius:12px;padding:10px;margin:4px 0;border-bottom:0}
+.qtx{overflow-wrap:anywhere;line-height:1.5}.qtx a{color:var(--blue);font-weight:700;text-decoration:underline;text-underline-offset:2px}
+.qac{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:6px}.qac .sp{flex:1}
+.qac button{min-height:36px;padding:0 10px;border-radius:10px;background:var(--pri2);font-size:13px;font-weight:700}
+.qac .del{background:transparent}
 </style>
 <script>
 {
@@ -665,6 +696,7 @@ function parse(raw){
   const blank=(i,j)=>{cut.push([i,j]);n=n.slice(0,i)+' '.repeat(j-i)+n.slice(j)};
   const grab=src=>{const x=new RegExp(src).exec(n);if(!x)return null;blank(x.index+(x[1]||'').length,x.index+x[0].length);return x};
   const r={kind:'task',title:'',due:null,time:null,prio:2,area:'me',tags:[],amt:0,dir:null,mins:0};
+  if(/https?:\/\/\S+/.test(t)){r.kind='link';r.title=t;return r}
   if(m=/^(ghi chu|note|trang)\s*:\s*/.exec(n)){blank(0,m[0].length);r.kind='note'}
   for(const x of t.matchAll(/#([^\s#]+)/g)){r.tags.push(x[1]);blank(x.index,x.index+x[0].length)}
   const T0=pd(today);
@@ -705,9 +737,10 @@ function parse(raw){
   return r;
 }
 function prevHTML(p){
-  if(!p)return'';const K={task:'Việc mới',money:p.dir==='in'?'Khoản thu':'Khoản chi',note:'Trang mới',habit:'Tích thói quen',study:'Ghi giờ học',care:'Chăm bé'};
+  if(!p)return'';const K={link:'Lưu link vào Ghi chú nhanh',task:'Việc mới',money:p.dir==='in'?'Khoản thu':'Khoản chi',note:'Trang mới',habit:'Tích thói quen',study:'Ghi giờ học',care:'Chăm bé'};
   const c=[`<span class="chip hot">${K[p.kind]}</span>`];
   const add=(x,cls='')=>c.push(`<span class="chip ${cls}">${x}</span>`);
+  if(p.kind==='link'){add(esc(p.title.length>50?p.title.slice(0,48)+'…':p.title));return c.join('')}
   if(p.kind==='habit')add(esc(p.habitName));else if(p.title)add(esc(p.title));
   if(p.kind==='care')add(esc(p.petName)+' · '+esc(p.care));
   if(p.kind==='study')add(esc(p.subjName)+' · '+p.mins+' phút');
@@ -719,6 +752,7 @@ function prevHTML(p){
 }
 function create(p){
   const d=p.due&&p.due<=today?p.due:today,id=uid8();
+  if(p.kind==='link'){withUndo(['n-'+id],()=>put('n-'+id,{kind:'note',id,text:p.title,created:Date.now(),pin:false}),'Đã lưu link vào Trang › Ghi chú nhanh');render();return}
   if(p.kind==='task')withUndo(['t-'+id],()=>put('t-'+id,{kind:'task',id,title:p.title||'Việc mới',status:'todo',due:p.due,time:p.time,prio:p.prio,area:p.area,tags:p.tags,amt:p.amt||0,dir:p.dir||'in',notes:'',created:Date.now()}),'Đã thêm việc: '+(p.title||'Việc mới'));
   else if(p.kind==='money')withUndo(['d-'+d],()=>setDay(d,o=>{o.money=o.money||[];o.money.push({id,t:p.dir,a:p.amt,n:p.title,c:guessCat(p.title,p.dir)})}),(p.dir==='in'?'Đã ghi thu ':'Đã ghi chi ')+vnd(p.amt));
   else if(p.kind==='habit')withUndo(['d-'+d],()=>setDay(d,o=>{o.habits=o.habits||{};o.habits[p.habit]=true}),'Đã tích: '+p.habitName);
@@ -774,7 +808,7 @@ const enOf=o=>o.en!=null?o.en:(o.energy?o.energy*20:null);
 const EN_L=v=>v==null?'Kéo thanh để chấm':v<20?'Cạn pin':v<40?'Hơi đuối':v<65?'Tạm ổn':v<85?'Khá sung':'Bùng nổ';
 const toM=t=>{const[a,b]=String(t).split(':').map(Number);return a*60+(b||0)};
 const fromM=m=>pad(Math.floor(m/60)%24)+':'+pad(m%60);
-const wide=()=>matchMedia('(min-width:980px)').matches;
+const wide=()=>matchMedia('(min-width:980px)').matches,wideish=()=>matchMedia('(min-width:700px)').matches;
 function dayBlocks(wd){const bs=blocks(wd);return bs.map((b,i)=>{const s=toM(b.time);let e=b.end?toM(b.end):(bs[i+1]?toM(bs[i+1].time):s+45);if(e<=s)e=b.end?e+1440:s+30;if(!b.end)e=Math.min(e,s+240);return{...b,s,e}})}
 function streakAt(h,d){let x=(day(d).habits||{})[h]?d:addD(d,-1),n=0;while((day(x).habits||{})[h]){n++;x=addD(x,-1)}return n}
 function face(i){const c=['#d7263d','#ef6f55','#f2bd2c','#79a862','#6f9be0'][i],k='stroke="#3a1a22" stroke-width="2.6" stroke-linecap="round" fill="none"',bl='<ellipse cx="11.5" cy="28" rx="3.6" ry="2.2" fill="#fff" opacity=".4"/><ellipse cx="36.5" cy="28" rx="3.6" ry="2.2" fill="#fff" opacity=".4"/>';
@@ -867,7 +901,20 @@ function renderCal(){
   if(o.note)b+=`<p>${esc(o.note.slice(0,200))}${o.note.length>200?'…':''}</p>`;
   $('cdBody').innerHTML=(b||empty('Ngày này còn trống.'))+`<div class="rowf"><button class="btn2" data-act="openday" data-v="${calSel}">Mở trang ngày này</button></div>`;
 }
+function linkify(s){return esc(s).replace(/https?:\/\/[^\s<]+/g,m=>{const c=m.replace(/[),.;!?]+$/,''),tail=m.slice(c.length),sh=c.replace(/^https?:\/\/(www\.)?/,'');return`<a href="${c}" target="_blank" rel="noopener noreferrer">${sh.length>42?sh.slice(0,40)+'…':sh}</a>${tail}`}).replace(/\n/g,'<br>')}
+let qnEdit=null,qnAll=false;
+function renderQN(){
+  const q=norm($('pgSearch').value.trim()),ns=all('note').sort((a,b)=>(b.pin?1:0)-(a.pin?1:0)||(b.created||0)-(a.created||0)).filter(n=>!q||norm(n.text).includes(q));
+  const show=qnAll||q?ns:ns.slice(0,8);
+  $('qnList').innerHTML=show.length?show.map(n=>{const d=new Date(n.created||Date.now());return`<div class="qn${n.pin?' pin':''}"><div class="qtx">${linkify(n.text)}</div><div class="qac"><span class="mut" style="font-size:12px">${n.pin?'Đã ghim · ':''}${dueLabel(iso(d))} ${pad(d.getHours())}:${pad(d.getMinutes())}</span><span class="sp"></span><button data-act="qncopy" data-id="${esc(n.id)}">Chép</button><button data-act="qnpin" data-id="${esc(n.id)}">${n.pin?'Bỏ ghim':'Ghim'}</button><button data-act="qnedit" data-id="${esc(n.id)}">Sửa</button><button class="del" data-act="qndel" data-id="${esc(n.id)}">Xoá</button></div></div>`}).join('')+(ns.length>show.length?`<button class="linkb" data-act="qnmore" style="margin-top:8px">Xem tất cả ${ns.length} ghi chú</button>`:''):empty(q?'Không có ghi chú nào khớp.':'Chưa có ghi chú nào. Dán link hoặc gõ vài dòng rồi bấm Lưu.');
+  $('qnSave').textContent=qnEdit?'Cập nhật':'Lưu';$('qnCancel').hidden=!qnEdit;
+}
+function saveQN(){const t=$('qnIn').value.trim();if(!t){$('qnIn').focus();return}
+  if(qnEdit&&S.docs['n-'+qnEdit]){const o=clone(S.docs['n-'+qnEdit]);o.text=t;put('n-'+qnEdit,o);toast('Đã cập nhật ghi chú')}
+  else{const id=uid8();put('n-'+id,{kind:'note',id,text:t,created:Date.now(),pin:false});toast('Đã lưu ghi chú ✓')}
+  qnEdit=null;$('qnIn').value='';autosz($('qnIn'),70);renderQN()}
 function renderPages(){
+  renderQN();
   $('tpl').innerHTML=TPL.map((t,i)=>`<button data-act="newpage" data-v="${i}" class="${t[3]}" style="--tape:var(${t[2]})">${t[0]}</button>`).join('');
   const q=norm($('pgSearch').value.trim()),ps=all('page').sort((a,b)=>(b.updated||0)-(a.updated||0));
   const tags=[...new Set(ps.flatMap(p=>p.tags||[]))];
@@ -907,7 +954,7 @@ function rList(wd,dk){
   return`<div class="prog"><span>${n}/${bs.length} khung</span><div class="t"><div class="f" style="width:${p}%"></div></div></div>`+rows;
 }
 function renderRoutine(){
-  const W=wide(),D7=[1,2,3,4,5,6,0],show=W?D7:[rDay],tdw=pd(today).getDay();
+  const W=wideish(),D7=[1,2,3,4,5,6,0],show=W?D7:[rDay],tdw=pd(today).getDay();
   $('rDays').hidden=W;$('rDays').innerHTML=D7.map(d=>`<button class="fchip" data-act="rpick" data-v="${d}" aria-pressed="${rDay===d}">${WS[d]}${d===tdw?' · nay':''}</button>`).join('');
   const allb=D7.flatMap(d=>dayBlocks(d)),start=allb.length?Math.floor(Math.min(...allb.map(b=>b.s))/60)*60:420,end=allb.length?Math.ceil(Math.max(...allb.map(b=>b.e))/60)*60:1320,K=W?1.1:1.3,H=(end-start)*K,cols=`grid-template-columns:44px repeat(${show.length},minmax(0,1fr))`,nowM=toM(nowHM());
   let hl='',tl='';for(let m=start;m<=end;m+=60){hl+=`<i class="ln" style="top:${(m-start)*K}px"></i>`;tl+=`<span style="top:${(m-start)*K}px">${m/60%24}h</span>`}
@@ -924,7 +971,7 @@ function openR(id,d){const b=st().routine.find(x=>x.id===id);if(!b)return;curR=i
 const rEdit=fn=>setSt(s=>{const b=s.routine.find(x=>x.id===curR);if(b)fn(b)});
 function renderMore(){
   const s=st(),[y,m]=mon.split('-'),ms=monSum(today.slice(0,7)),wk=s.subjects.reduce((a,x)=>a+weekMins(x.id),0),gp=s.goals.length?Math.round(s.goals.reduce((a,g)=>a+g.pct,0)/s.goals.length):0;
-  const T=[['docs','Tài liệu',`${all('file').length} tệp`,'--teal',''],['sync','Đồng bộ & cài đặt',sy.token?'Đang bật đồng bộ':'Chưa bật đồng bộ','--blue',''],['routine','Lịch tuần',`${blocks(pd(today).getDay()).length} khung hôm nay`,'--pri',''],['study','Học tập',`${wk} phút tuần này`,'--lemon','y'],['pets','Các bé',`${s.pets.length} bé`,'--green',''],['money','Tiền nong',`Tháng này còn ${vnd(ms.i-ms.o)}`,'--blue',''],['goals','Mục tiêu',`Trung bình ${gp}%`,'--coral',''],['hist','Nhìn lại','Năm, thói quen, nhật ký','--pink','']];
+  const T=[['docs','Tài liệu',`${all('file').length} tệp`,'--teal',''],['sync','Đồng bộ & cài đặt',(sy.token?'Đang bật đồng bộ':'Chưa bật đồng bộ')+' · giao diện','--blue',''],['routine','Lịch tuần',`${blocks(pd(today).getDay()).length} khung hôm nay`,'--pri',''],['study','Học tập',`${wk} phút tuần này`,'--lemon','y'],['pets','Các bé',`${s.pets.length} bé`,'--green',''],['money','Tiền nong',`Tháng này còn ${vnd(ms.i-ms.o)}`,'--blue',''],['goals','Mục tiêu',`Trung bình ${gp}%`,'--coral',''],['hist','Nhìn lại','Năm, thói quen, nhật ký','--pink','']];
   $('tiles').innerHTML=T.map(t=>`<button class="tile ${t[4]}" data-tab="${t[0]}" style="--tape:var(${t[3]})"><strong>${t[1]}</strong><span>${esc(t[2])}</span></button>`).join('');
 }
 function renderStudy(){
@@ -1005,6 +1052,8 @@ $('pgTitle').addEventListener('input',()=>{clearTimeout(pTi);const v=$('pgTitle'
 $('pgBody').addEventListener('input',()=>{$('pgBody').style.height='auto';$('pgBody').style.height=Math.max(260,$('pgBody').scrollHeight+4)+'px';clearTimeout(pTi);const v=$('pgBody').value;pTi=setTimeout(()=>pEdit(o=>o.body=v),500)});
 $('pgTagIn').addEventListener('change',e=>pEdit(o=>o.tags=e.target.value.split(',').map(x=>x.trim().replace(/^#/,'')).filter(Boolean)));
 $('pgSearch').addEventListener('input',()=>renderPages());
+$('qnIn').addEventListener('input',()=>autosz($('qnIn'),70));
+$('qnIn').addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();saveQN()}});
 
 /* ---------- Hỏi Claude ---------- */
 const PRE=['Tóm tắt tuần này giúp mình','Việc nào nên làm trước?','Tâm trạng gần đây của mình ra sao?','Sắp lịch ngày mai rồi thêm vào app giúp mình','Tuần này mình học đủ chưa?'];
@@ -1084,6 +1133,14 @@ document.addEventListener('click',e=>{
   case'openday':sel=v;tab='today';scrollTo(0,0);break;
   case'newpage':{const t=TPL[+v],pid=uid8();put('p-'+pid,{kind:'page',id:pid,title:+v?t[0]:'',body:t[1],tags:[],updated:Date.now()});openPage(pid,'edit');return}
   case'openpage':openPage(v);return;
+  case'qnsave':saveQN();return;
+  case'qncancel':qnEdit=null;$('qnIn').value='';renderQN();return;
+  case'qnpaste':navigator.clipboard.readText().then(t=>{if(!t){toast('Bộ nhớ đang trống');return}const el=$('qnIn');el.value=(el.value?el.value.replace(/\s*$/,'')+'\n':'')+t;autosz(el,70);el.focus()}).catch(()=>{$('qnIn').focus();toast('Bấm giữ vào ô rồi chọn Dán nhé')});return;
+  case'qncopy':{const n=S.docs['n-'+id];if(n)navigator.clipboard.writeText(n.text).then(()=>toast('Đã chép'),()=>toast('Không chép được'));return}
+  case'qnpin':{const n=S.docs['n-'+id];if(n){const o=clone(n);o.pin=!o.pin;put('n-'+id,o)}renderQN();return}
+  case'qnedit':{const n=S.docs['n-'+id];if(!n)return;qnEdit=id;$('qnIn').value=n.text;autosz($('qnIn'),70);renderQN();$('qnIn').focus();$('qnIn').scrollIntoView({block:'center'});return}
+  case'qndel':withUndo(['n-'+id],()=>del('n-'+id),'Đã xoá ghi chú');renderQN();return;
+  case'qnmore':qnAll=true;renderQN();return;
   case'ptag':pTag=v;break;
   case'pmode':pMode=v;break;
   case'pck':pEdit(o=>{const L=o.body.split('\n'),i=+v;L[i]=/\[ \]/.test(L[i])?L[i].replace('[ ]','[x]'):L[i].replace(/\[[xX]\]/,'[ ]');o.body=L.join('\n')});break;
@@ -1222,6 +1279,7 @@ async function connect(){
   catch(e){const m=e.message;sy.token='';sy.owner='';saveSy();setSy(m==='auth'?'Mã không đúng, kiểm tra lại nhé':m==='404'||m==='forbidden'?'Không thấy kho “'+rp+'” hoặc mã chưa được cấp quyền cho kho này':'Không kết nối được (mất mạng?)');renderSync()}
 }
 function renderSync(){
+  const th=(()=>{try{return localStorage.getItem('lt-theme')||'auto'}catch(e){return'auto'}})();$('thTg').innerHTML=[['light','Luôn sáng'],['dark','Luôn tối'],['auto','Theo máy']].map(([v,l])=>`<button data-act="theme" data-v="${v}" aria-pressed="${th===v}">${l}</button>`).join('');
   const on=!!(sy.token&&sy.owner);$('syOff').hidden=on;$('syOn').hidden=!on;
   $('syState').textContent=on?(syMsg||'Đang bật đồng bộ'):(syMsg||'Chưa bật đồng bộ: mỗi máy giữ dữ liệu riêng.');
   if(on)$('syInfo').textContent=`Kho: ${sy.owner}/${sy.repo}${sy.last?' · lần cuối '+new Date(sy.last).toLocaleString('vi-VN',{hour:'2-digit',minute:'2-digit',day:'numeric',month:'numeric'}):''}. Mỗi khi bạn ghi gì, app tự đồng bộ sau vài giây.`;
@@ -1272,6 +1330,7 @@ const dz=$('dropZone');['dragenter','dragover'].forEach(ev=>dz.addEventListener(
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;
   if(a==='syconn')connect();
   else if(a==='synow')sync();
+  else if(a==='theme'){const v=b.dataset.v;try{localStorage.setItem('lt-theme',v)}catch(x){}if(v==='auto')delete document.documentElement.dataset.theme;else document.documentElement.dataset.theme=v;$('tcMeta').content=v==='dark'||(v==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches)?'#241019':'#fde9ef';renderSync();toast(v==='light'?'Đã chọn luôn sáng':v==='dark'?'Đã chọn luôn tối':'Giao diện sẽ theo máy')}
   else if(a==='syoff'){sy={token:'',owner:'',repo:'',last:0};saveSy();BASE={};try{localStorage.removeItem('lt-base')}catch(x){}syMsg='';setSy('Đã ngắt đồng bộ, dữ liệu vẫn còn trên máy này');renderSync()}
   else if(a==='fpick')$('fIn').click();
   else if(a==='ffilt'){fFilt=b.dataset.v;renderDocs()}
@@ -1293,7 +1352,7 @@ function importData(txt){
   const docs=o&&o.docs&&typeof o.docs==='object'?o.docs:o;
   if(!docs||typeof docs!=='object'||Array.isArray(docs)){toast('Dữ liệu không đúng định dạng');return}
   const next={...S.docs};let n=0;
-  for(const[k,v]of Object.entries(docs))if(v&&typeof v==='object'&&!Array.isArray(v)&&/^(settings$|d-|t-|p-|c-|f-)/.test(k)){const x=clone(v);x._k=k;x._u=Date.now();if(!x.kind)x.kind=k==='settings'?'settings':'day';next[k]=x;n++}
+  for(const[k,v]of Object.entries(docs))if(v&&typeof v==='object'&&!Array.isArray(v)&&/^(settings$|d-|t-|p-|c-|f-|n-)/.test(k)){const x=clone(v);x._k=k;x._u=Date.now();if(!x.kind)x.kind=k==='settings'?'settings':'day';next[k]=x;n++}
   if(!n){toast('Không thấy dữ liệu nào để nhập');return}
   const prev=clone(S.docs);S.docs=next;mirror();render();$('impTxt').value='';
   toast('Đã nhập '+n+' mục',()=>{S.docs=prev;mirror();render()});
